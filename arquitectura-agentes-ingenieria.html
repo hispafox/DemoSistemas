@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arquitectura de agentes en ingeniería</title>
+<meta name="claude:search" content="Propuesta de arquitectura para que los agentes de mecánica, electrónica, software, calidad y producción compartan documentos de interfaz y se pasen cambios con MCP. Explica con diagramas Mermaid los servidores comunes, el recorrido de un cambio hasta la línea, la liberación de versiones y el papel de los plugins por departamento. Página en blanco, gris hormigón y amarillo, con alternativas, fases y decisiones pendientes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f2f2ee);--soft:light-dark(#4a4a47,#b9b9b3);--plane:light-dark(#d8d8d4,#2b2b29);--rule:light-dark(#111,#8d8d87);--hair:light-dark(#c4c4bf,#45453f);--key:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin-inline:auto}
+.plane{background:var(--plane)}
+h1,h2,h3{font-weight:500;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,48px);letter-spacing:-.02em}
+h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.015em;max-width:24ch}
+h3{font-size:19px;line-height:1.25}
+p{margin:0 0 1em;max-width:66ch}p:last-child{margin-bottom:0}
+a{color:inherit;text-underline-offset:3px}
+code{font:.9em/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.two{display:grid;gap:24px clamp(24px,5vw,72px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+.top{padding-bottom:clamp(24px,3vw,40px)}
+.lead{font-size:clamp(18px,1.7vw,21px);line-height:1.45}
+nav{border-block:1px solid var(--rule);background:var(--bg);z-index:2}
+nav .scroll{display:flex;gap:28px;padding-inline:max(5vw,16px)}
+nav a{flex:none;padding:12px 0;font-size:15px;text-decoration:none}nav a:hover{text-decoration:underline}
+@media(min-width:900px){nav{position:sticky;top:0}}
+pre,.scroll{overflow-x:auto}
+figure{margin:0}
+.draw svg{display:block;margin-inline:auto;height:auto;min-width:var(--min,0)}
+.draw pre{font:14px/1.5 ui-monospace,Consolas,monospace;margin:0}
+figcaption{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;margin-top:20px;font-size:15px;color:var(--soft)}
+figcaption span{flex:1 1 320px;max-width:70ch}
+button{font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--rule);min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.draw rect.actor[name=E],.draw rect.actor[name=K]{fill:var(--key)!important;stroke:#111!important}
+.draw rect.actor[name=E]+text,.draw rect.actor[name=E]+text tspan,.draw rect.actor[name=K]+text,.draw rect.actor[name=K]+text tspan{fill:#111!important}
+.draw .messageText{paint-order:stroke;stroke:var(--plane)!important;stroke-width:7px!important;stroke-linejoin:round}
+.draw .clave :is(span,p,div,text,tspan){color:#111!important;fill:#111!important}
+.head{margin-bottom:clamp(24px,3vw,40px)}
+.pair{display:grid;gap:40px clamp(24px,5vw,72px);grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.pair figure{display:flex;flex-direction:column}.pair .draw{flex:1;display:grid;align-items:center}
+.num{font-size:clamp(48px,7vw,84px);line-height:1;font-weight:500;letter-spacing:-.04em;margin:0}
+.cols{display:grid;gap:28px clamp(24px,4vw,56px);grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.cols>*{border-top:1px solid var(--rule);padding-top:14px}
+.cols h3{margin-bottom:8px}.cols p{font-size:16px}
+.mt{margin-top:clamp(28px,4vw,52px)}
+h2.head{max-width:none}code.nb{white-space:nowrap}
+.big{background:#111;color:#fff}.big h2{max-width:none;font-size:clamp(30px,4.4vw,52px)}
+.big p{color:#d8d8d4}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font-weight:500;text-align:start;font-size:15px;color:var(--soft)}
+th,td{padding:14px 20px 14px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+thead th{border-bottom-color:var(--rule)}td:first-child{font-weight:500}
+tr.yes td{background:var(--key);color:#111;border-bottom-color:#111}tr.yes td:first-child{padding-inline-start:14px}
+.code{display:grid;gap:32px clamp(20px,3vw,40px);grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.code header{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px}
+.code pre{background:var(--plane);margin:0;padding:16px;font:14px/1.55 ui-monospace,Consolas,monospace}
+ol.steps{list-style:none;margin:0;padding:0}
+ol.steps li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr);gap:8px clamp(20px,3vw,48px);padding-block:20px;border-top:1px solid var(--rule)}
+ol.steps p{font-size:16px;margin:0}
+.src{font-size:15px;columns:2 320px;column-gap:48px;padding:0;margin:20px 0 0;list-style:none}.src li{margin-bottom:8px;break-inside:avoid}
+.note{font-size:15px;color:var(--soft)}
+@media(max-width:760px){.two,ol.steps li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack tr.yes{background:var(--key);padding-inline:12px}.stack td,.stack tr.yes td:first-child{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:400}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="band top"><div class="in two">
+  <h1>Arquitectura para coordinar los agentes de ingeniería</h1>
+  <p class="lead">Cuando electrónica cambia un conector, mecánica revisa la carcasa, software el mapa de pines, calidad las pruebas y producción el montaje. La propuesta es que los cinco agentes entren por MCP, el protocolo abierto que conecta agentes con herramientas y datos, a dos servidores comunes. Los plugins reparten ese acceso, pero por sí solos no comunican a nadie.</p>
+</div></div>
+
+<section class="band plane" style="padding-top:clamp(24px,3vw,40px)"><div class="in">
+<figure>
+<div class="draw scroll" style="--min:640px" role="img" aria-label="Los agentes de mecánica, electrónica, software, calidad y producción entran por una única puerta que comprueba identidad y permisos, y desde ahí llegan a los servidores MCP de Documentación y Encargos y a los de cada aplicación."><pre>flowchart TB
+  subgraph dep["Agentes, cada uno con el plugin de su departamento"]
+    direction TB
+    M["Mecánica"]
+    EL["Electrónica"]
+    SW["Software"]
+    CA["Calidad"]
+    PR["Producción"]
+  end
+  P["Puerta de entrada&lt;br/>identidad, permisos y registro"]
+  subgraph hub["Servidores MCP comunes"]
+    direction TB
+    K["Documentación&lt;br/>buscar, proponer, liberar"]
+    E["Encargos&lt;br/>pedir, dar conforme, seguir"]
+    S[("Documentos de interfaz&lt;br/>y sus versiones")]
+    T[("Encargos con enlace&lt;br/>a sus documentos")]
+    K -->|"guarda"| S
+    E -->|"guarda"| T
+  end
+  A["MCP de aplicaciones&lt;br/>PDM, ECAD, Git, ERP"]
+  dep -->|"MCP, con la identidad de cada persona"| P
+  P -->|"según permiso"| hub
+  P -->|"según permiso"| A
+  classDef clave fill:#ffe600,stroke:#111111,color:#111111
+  class K,E clave</pre></div>
+<figcaption><span>En amarillo, lo que hay que construir desde cero. Aplicaciones, identificadores y casos son de ejemplo en toda la página.</span></figcaption>
+</figure>
+</div></section>
+
+<nav aria-label="Secciones"><div class="scroll">
+<a href="#porque">Por qué un centro común</a><a href="#encargo">Un cambio paso a paso</a><a href="#documentos">Documentación</a><a href="#plugins">Plugins</a><a href="#alternativas">Alternativas</a><a href="#seguridad">Seguridad</a><a href="#fases">Fases</a><a href="#decisiones">Decisiones</a>
+</div></nav>
+
+<section class="band" id="porque"><div class="in">
+<div class="two head">
+  <h2>Conectar los cinco departamentos entre sí son veinte accesos que mantener</h2>
+  <div><p>Y ni siquiera resuelve el problema. MCP une a un agente con una herramienta: si el agente de electrónica llama al MCP de mecánica, obtiene sus datos, pero el agente de mecánica ni se entera. Para que el aviso llegue hace falta un sitio donde espere a su destinatario.</p></div>
+</div>
+<div class="pair">
+<figure>
+<div class="draw" role="img" aria-label="Cinco departamentos conectados todos con todos."><pre>flowchart TB
+  M["Mecánica"] &lt;--> EL["Electrónica"]
+  M &lt;--> SW["Software"]
+  M &lt;--> CA["Calidad"]
+  M &lt;--> PR["Producción"]
+  EL &lt;--> SW
+  EL &lt;--> CA
+  EL &lt;--> PR
+  SW &lt;--> CA
+  SW &lt;--> PR
+  CA &lt;--> PR</pre></div>
+<figcaption><span><b class="num" style="display:block;color:var(--ink)">20</b>accesos que autorizar con los cinco conectados todos con todos, cada pareja en los dos sentidos. Al sumar compras serían 30.</span></figcaption>
+</figure>
+<figure>
+<div class="draw" role="img" aria-label="Cinco departamentos conectados a un centro común."><pre>flowchart TB
+  M["Mecánica"] &lt;--> H["Documentación&lt;br/>y Encargos"]
+  EL["Electrónica"] &lt;--> H
+  SW["Software"] &lt;--> H
+  H &lt;--> CA["Calidad"]
+  H &lt;--> PR["Producción"]
+  classDef clave fill:#ffe600,stroke:#111111,color:#111111
+  class H clave</pre></div>
+<figcaption><span><b class="num" style="display:block;color:var(--ink)">5</b>accesos con el centro común, y seis al sumar compras. Además queda un solo registro donde mirar qué ha pasado.</span></figcaption>
+</figure>
+</div>
+</div></section>
+
+<section class="band plane" id="encargo"><div class="in">
+<div class="two head">
+  <h2>El cambio de un conector, desde electrónica hasta la línea</h2>
+  <p>El encargo lleva remitente, destinatarios, producto, documentos enlazados y los conformes que faltan. Viaja el enlace al documento, nunca una copia: así producción no monta con un PDF antiguo que alguien guardó en su escritorio.</p>
+</div>
+<figure>
+<div class="draw scroll" style="--min:980px" role="img" aria-label="Secuencia: electrónica prepara la versión 4 y crea un encargo, mecánica y software dan su conforme, calidad libera la versión y producción la recibe."><pre>sequenceDiagram
+  participant EL as Electrónica
+  participant E as MCP Encargos
+  participant K as MCP Documentación
+  participant MS as Mecánica y software
+  participant CA as Calidad
+  participant PR as Producción
+  EL->>K: Versión 4 de ifz-12: otro conector
+  EL->>E: Revisar ifz-12 versión 4
+  E-->>EL: enc-107, pendiente
+  Note over E,MS: Espera hasta que arranquen sus agentes
+  MS->>E: ¿Qué tengo pendiente?
+  E-->>MS: enc-107
+  MS->>K: Lee la versión 4
+  Note over MS: Una persona de&lt;br/>cada equipo aprueba
+  MS->>E: Dos conformes
+  CA->>E: ¿Qué tengo pendiente?
+  E-->>CA: enc-107, con los dos conformes
+  Note over CA: Una persona&lt;br/>decide liberar
+  CA->>K: Libera la versión 4
+  CA->>E: Cierra enc-107 y avisa a producción
+  PR->>E: ¿Hay algo nuevo?
+  E-->>PR: ifz-12, versión 4 liberada
+  PR->>K: Lee la versión 4</pre></div>
+<figcaption><span>Estados del encargo: pendiente, en curso, falta información, terminado y rechazado. Se corresponden con los de A2A, por si un día hace falta un puente.</span></figcaption>
+</figure>
+<p class="mt">El camino también funciona al revés. Si en la línea una pieza no encaja, producción abre un encargo a mecánica con la foto, la versión con la que estaba montando y el número de serie.</p>
+<div class="mt">
+<h3 style="margin-bottom:20px">MCP no despierta a un agente parado. Hay tres maneras de hacerlo</h3>
+<div class="cols">
+  <div><h3>Al abrir la sesión</h3><p>El plugin consulta la bandeja y enseña lo pendiente. Es la más barata y la recomendada para empezar. Depende de que alguien abra la sesión.</p></div>
+  <div><h3>Con una tarea programada</h3><p>El agente revisa la bandeja cada cierto tiempo. Puede encajar en calidad si revisa por lotes. Gasta uso aunque no haya nada nuevo.</p></div>
+  <div><h3>Con un servicio propio</h3><p>Un proceso detecta el encargo y lanza el agente en ese momento. Es inmediato, pero añade coste de API por encargo y un servicio que mantener. Mejor decidirlo con las cifras del piloto.</p></div>
+</div></div>
+</div></section>
+
+<section class="band" id="documentos"><div class="in">
+<div class="two head">
+  <h2>Se comparte lo que un departamento necesita saber de otro</h2>
+  <p>Son los documentos de interfaz: pocos, cortos y con un único dueño. El dueño los redacta, los afectados dan su conforme y calidad libera. El reparto de abajo es un punto de partida para discutir.</p>
+</div>
+<table class="stack">
+<thead><tr><th>Documento</th><th>Dueño</th><th>Quién depende de él</th><th>Qué recoge</th></tr></thead>
+<tbody>
+<tr><td>Placa y conectores</td><td>Electrónica</td><td>Mecánica, software, producción</td><td>Contorno, alturas, posición y patillaje de cada conector</td></tr>
+<tr><td>Carcasa y refrigeración</td><td>Mecánica</td><td>Electrónica, producción</td><td>Volumen disponible, taladros, límites térmicos y sellado</td></tr>
+<tr><td>Señales y protocolos</td><td>Software</td><td>Electrónica, calidad</td><td>Uso de cada pin, buses, mensajes y tiempos de arranque</td></tr>
+<tr><td>Plan de pruebas</td><td>Calidad</td><td>Los otros cuatro</td><td>Qué se comprueba, con qué límites y en qué fase</td></tr>
+<tr><td>Versiones compatibles</td><td>Calidad</td><td>Software, producción</td><td>Qué firmware va con qué placa y con qué carcasa</td></tr>
+<tr><td>Montaje y carga de firmware</td><td>Producción</td><td>Mecánica, software, calidad</td><td>Secuencia, útiles, pares de apriete y programación</td></tr>
+</tbody></table>
+<figure class="plane mt" style="padding:clamp(20px,3vw,40px)">
+<div class="draw scroll" style="--min:620px" role="img" aria-label="Cada versión pasa de borrador a en revisión, vuelve a borrador si falta un conforme, queda liberada cuando calidad da el visto bueno y pasa a obsoleta cuando la sustituye la siguiente."><pre>stateDiagram-v2
+  direction LR
+  [*] --> Borrador
+  state "En revisión" as Revision
+  Borrador --> Revision: el dueño la envía
+  Revision --> Borrador: falta un conforme
+  Revision --> Liberada: calidad la libera
+  Liberada --> Obsoleta: la sustituye la siguiente
+  Obsoleta --> [*]
+  classDef clave fill:#ffe600,stroke:#111111,color:#111111
+  class Liberada clave</pre></div>
+<figcaption><span>Estados de cada versión. Producción solo ve las liberadas, y esa regla la aplica el servidor.</span></figcaption>
+</figure>
+<div class="cols mt">
+  <div><h3>El CAD nativo se queda en su sitio</h3><p>Sigue en el PDM, con su bloqueo de edición. Se comparte lo que el agente de otra área puede leer: un PDF acotado, una lista de materiales o un mapa de pines en tabla. El STEP y el IDX siguen siendo para las personas y sus programas.</p></div>
+  <div><h3>Herramientas de Documentación</h3><p><code>buscar_documentos</code>, <code>leer_version</code>, <code>proponer_version</code>, <code>liberar_version</code></p></div>
+  <div><h3>Herramientas de Encargos</h3><p><code>crear_encargo</code>, <code>listar_pendientes</code>, <code>pedir_aclaracion</code>, <code>dar_conforme</code>, <code>cerrar_encargo</code></p></div>
+</div>
+</div></section>
+
+<section class="band big" id="plugins"><div class="in two">
+  <h2>¿Se consigue con plugins? El reparto sí, la comunicación no</h2>
+  <p class="lead">Un plugin se instala en el equipo de cada persona: lleva la conexión a los servidores, las instrucciones y los procedimientos. Lo que comparten dos departamentos tiene que estar fuera de ambos equipos, y eso es el servidor.</p>
+</div></section>
+
+<section class="band plane"><div class="in">
+<figure>
+<div class="draw scroll" style="--min:900px" role="img" aria-label="Los proyectos activan plugins de departamento, estos dependen de un plugin base, y el plugin base apunta a los servidores MCP comunes."><pre>flowchart LR
+  PA["Producto A&lt;br/>equipo completo"]
+  PB["Producto B&lt;br/>solo firmware nuevo"]
+  subgraph plu["Plugins de departamento"]
+    direction LR
+    PM["mecanica"]
+    PE["electronica"]
+    PS["software"]
+    PC["calidad"]
+    PP["produccion"]
+  end
+  B["Plugin base-ingenieria&lt;br/>conexión y normas"]
+  H["Servidores MCP comunes&lt;br/>documentos y encargos"]
+  PA -->|"activa los cinco"| plu
+  PB -->|"activa software&lt;br/>y calidad"| plu
+  plu -->|"dependen de"| B
+  B -->|"se conecta a"| H
+  classDef clave fill:#ffe600,stroke:#111111,color:#111111
+  class H clave</pre></div>
+<figcaption><span>Un plugin común, uno por departamento y ninguno por producto. Se publican en un catálogo propio: un repositorio Git privado.</span></figcaption>
+</figure>
+<h3 class="mt" style="margin-bottom:20px">Qué llevaría cada plugin</h3>
+<div class="cols">
+  <div><h3>base-ingenieria</h3><p>Conexión a los dos servidores, vocabulario común, plantilla de documento de interfaz y aviso de pendientes.</p></div>
+  <div><h3>mecanica</h3><p>Comprobación de montaje y tolerancias, y exportación de planos acotados para los demás.</p></div>
+  <div><h3>electronica</h3><p>Revisión de esquemas y reglas de diseño, lista de materiales y contorno de placa para mecánica.</p></div>
+  <div><h3>software</h3><p>Paso del mapa de pines a código, revisión de firmware y comprobación de que corresponde a la placa.</p></div>
+  <div><h3>calidad</h3><p>Planes de prueba, no conformidades y verificación de que están todos los conformes antes de liberar.</p></div>
+  <div><h3>produccion</h3><p>Instrucciones de montaje, incidencias de línea y consulta de la versión liberada que toca.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<div class="two head">
+  <h2>Plugin por departamento; el producto es configuración</h2>
+  <p>Mecánica comprueba tolerancias igual en todos los productos. Si cada producto tuviera su plugin, habría que mantener copias casi iguales del mismo procedimiento, y alguna se quedaría sin corregir.</p>
+</div>
+<table class="stack">
+<thead><tr><th>Qué</th><th>Dónde va</th><th>Por qué</th></tr></thead>
+<tbody>
+<tr><td>Conexión a los servidores comunes</td><td>Plugin <code>base-ingenieria</code></td><td>Se cambia una vez y llega a todos</td></tr>
+<tr><td>Procedimientos y plantillas de un área</td><td>Plugin del departamento</td><td>Los mantiene quien los conoce</td></tr>
+<tr><td>Qué plugins usa un producto</td><td><code>.claude/settings.json</code> en la carpeta del producto</td><td>Viaja con el trabajo y se revisa como código</td></tr>
+<tr><td>Un procedimiento exclusivo de un producto</td><td>Skill dentro de esa carpeta</td><td>Pasa a plugin cuando un segundo producto lo necesite</td></tr>
+<tr><td>Documentos, encargos, permisos y registro</td><td>Servidores comunes</td><td>Es lo que se comparte, y debe valer igual sin plugin</td></tr>
+</tbody></table>
+<div class="code mt">
+  <div><header><span>Plugin base: <code>.mcp.json</code></span><button type="button" data-copy id="c1">Copiar</button></header>
+<pre>{
+  "mcpServers": {
+    "documentacion": {
+      "type": "http",
+      "url": "https://agentes.example.com/documentacion"
+    },
+    "encargos": {
+      "type": "http",
+      "url": "https://agentes.example.com/encargos"
+    }
+  }
+}</pre></div>
+  <div><header><span>Electrónica: <code>.claude-plugin/plugin.json</code></span><button type="button" data-copy id="c2">Copiar</button></header>
+<pre>{
+  "name": "electronica",
+  "version": "1.0.0",
+  "description": "Procedimientos de electrónica",
+  "dependencies": [
+    {
+      "name": "base-ingenieria",
+      "version": "^1.0"
+    }
+  ]
+}</pre></div>
+  <div><header><span>Producto B: <code>.claude/settings.json</code></span><button type="button" data-copy id="c3">Copiar</button></header>
+<pre>{
+  "extraKnownMarketplaces": {
+    "ingenieria": {
+      "source": {
+        "source": "github",
+        "repo": "mi-empresa/plugins-ingenieria"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "software@ingenieria": true,
+    "calidad@ingenieria": true
+  }
+}</pre></div>
+  <div style="align-self:end"><h3 style="margin-bottom:8px">Activar no es instalar</h3><p>Guardar ese <code>settings.json</code> no instala nada por sí solo: cada persona confía en la carpeta e instala los plugins la primera vez. Para imponerlos a toda la organización están los ajustes gestionados.</p></div>
+</div>
+</div></section>
+
+<section class="band plane" id="alternativas"><div class="in">
+<h2 class="head">Las cinco opciones, comparadas</h2>
+<table class="stack">
+<thead><tr><th>Opción</th><th>Qué resuelve</th><th>Dónde se queda corta</th><th>Cuándo elegirla</th></tr></thead>
+<tbody>
+<tr class="yes"><td>Servidores MCP comunes</td><td>Documentos de interfaz, encargos, permisos y registro en un solo sitio</td><td>Si se cae, se paran los cambios: hay que operarlo como un servicio crítico</td><td>Es la recomendada</td></tr>
+<tr><td>El PLM como centro</td><td>Versiones, cambios y liberaciones con reglas ya probadas</td><td>El software suele vivir en Git, y todo depende de la API y las licencias del PLM</td><td>Si los cinco ya lo usan: MCP se pone delante y no se duplica nada</td></tr>
+<tr><td>Aplicaciones MCP conectadas entre sí</td><td>Acceso rápido a los datos de otro departamento</td><td>Sin bandeja ni estado común, y cada pareja con sus permisos</td><td>Dos departamentos y solo consultas</td></tr>
+<tr><td>A2A, agente a agente</td><td>Delegar trabajo entre agentes autónomos, con estados y avisos</td><td>No gestiona documentación, y exige agentes funcionando como servicio</td><td>Agentes de un proveedor o de un fabricante externo</td></tr>
+<tr><td>Solo plugins</td><td>Que todos trabajen con los mismos procedimientos</td><td>No hay nada compartido entre equipos</td><td>Como primer paso para unificar criterios</td></tr>
+</tbody></table>
+<div class="cols mt">
+  <div><h3>A2A no se descarta, se aplaza</h3><p>Su propia documentación recomienda combinarlos: MCP para las herramientas y A2A entre agentes. Cuando llegue el caso, el servidor de Encargos hace de puente y los departamentos no notan el cambio.</p></div>
+  <div><h3>En .NET la madurez también decide</h3><p>El SDK de MCP es estable (<code>ModelContextProtocol.AspNetCore</code> 2.4.1). El de A2A sigue en versión previa (<code>A2A.AspNetCore</code> 1.0.0-preview4). Consultado en NuGet el 16 de diciembre de 2026.</p></div>
+  <div><h3>El MCP actual encaja con este diseño</h3><p>La revisión 2026-07-28 elimina las sesiones del protocolo, y el estado viaja como identificador en cada llamada. Es lo que hacen <code class="nb">ifz-12</code> y <code class="nb">enc-107</code>.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="seguridad"><div class="in">
+<h2 class="head">Las reglas se aplican en el servidor, porque el plugin se puede saltar</h2>
+<div class="cols">
+  <div><h3>El permiso se comprueba en cada llamada</h3><p>Por producto y con la identidad real de la persona, nunca con una cuenta compartida por departamento. Planos y esquemas son propiedad intelectual, y quien conozca la dirección puede conectarse sin el plugin.</p></div>
+  <div><h3>Liberar siempre lo hace una persona</h3><p>El agente de calidad prepara la comprobación y señala lo que falta. La herramienta de liberar exige la confirmación de alguien autorizado.</p></div>
+  <div><h3>Lo que escribe otro agente es información</h3><p>Un documento, un encargo o la hoja de datos de un proveedor pueden traer instrucciones coladas. El agente que los recibe no las obedece.</p></div>
+  <div><h3>Todo queda registrado</h3><p>Persona, agente, herramienta, versión, producto y quién dio cada conforme. Si aparece un fallo en la línea, se puede reconstruir qué se aprobó y con qué datos.</p></div>
+  <div><h3>Solo plugins del catálogo propio</h3><p>Un plugin ejecuta código con los permisos del usuario. Limita los catálogos con <code>strictKnownMarketplaces</code> y revisa cada cambio como código.</p></div>
+  <div><h3>Los equipos de línea, aparte</h3><p>Los agentes consultan y proponen. Nada de esta arquitectura escribe en máquinas ni autómatas, y conviene que siga así.</p></div>
+</div>
+</div></section>
+
+<section class="band plane" id="fases"><div class="in">
+<div class="two head">
+  <h2>Empezar por un solo producto y sus documentos de interfaz</h2>
+  <p>Una sola aplicación ASP.NET Core con dos rutas MCP basta para arrancar. Ella misma valida la identidad y escribe el registro, así que la puerta de entrada puede esperar a ser un producto aparte, que suele ser de pago.</p>
+</div>
+<ol class="steps">
+<li><h3>Documentación en lectura</h3><p>Servidor de Documentación y plugin <code>base-ingenieria</code>, con los documentos de interfaz de un producto y los cinco departamentos leyendo.</p><p class="note">Sigue adelante cuando producción y diseño encuentren la misma versión liberada sin preguntar a nadie.</p></li>
+<li><h3>Encargos, conformes y liberación</h3><p>Servidor de Encargos, aviso al abrir la sesión y los plugins de electrónica, mecánica, software y calidad.</p><p class="note">Sigue adelante cuando un cambio de conector llegue a la línea con todos sus conformes y sin un solo correo.</p></li>
+<li><h3>Más productos y aplicaciones</h3><p>Plugin de producción y MCP de PDM, ECAD, Git y ERP, detrás de la misma puerta. Los que manejen el CAD correrán probablemente en la estación de trabajo, junto a la licencia.</p><p class="note">Aquí se valora una puerta de entrada dedicada, si el número de servidores lo pide.</p></li>
+<li><h3>Agentes autónomos, solo si hacen falta</h3><p>Servicio que lanza agentes al llegar un encargo y puente A2A para proveedores y fabricantes externos.</p><p class="note">Requiere haber medido el coste por encargo en las fases anteriores.</p></li>
+</ol>
+</div></section>
+
+<section class="band" id="decisiones"><div class="in">
+<h2 class="head">Lo que hay que decidir antes de construir</h2>
+<div class="cols">
+  <div><h3>¿Hay ya un PDM o un PLM?</h3><p>Es la decisión que más cambia el diseño. Si gestiona cambios y liberaciones, los servidores comunes se apoyan en él y no llevan una segunda cuenta.</p></div>
+  <div><h3>¿Con qué identidad se entra?</h3><p>Con Microsoft 365, lo natural es Entra ID. Hay que probarlo lo primero: no admite el registro dinámico de clientes MCP y su alternativa moderna está en versión previa, así que lo previsible es registrar el cliente a mano.</p></div>
+  <div><h3>¿Desde qué aplicación trabajará cada área?</h3><p>El aviso al abrir sesión está pensado para Claude Code, donde software estará cómodo. Para los demás conviene probar qué partes del plugin funcionan en su aplicación. Si alguien entra desde claude.ai, el servidor tiene que ser accesible desde internet.</p></div>
+  <div><h3>¿Quién libera, y qué puede cerrarse solo?</h3><p>Hace falta un nombre por producto, con suplente. La recomendación es que nada que vaya a producción se cierre sin una persona.</p></div>
+</div>
+<h3 class="mt">Fuentes</h3>
+<ul class="src">
+<li><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">MCP: revisión 2026-07-28</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">MCP: lista de cambios de la especificación</a></li>
+<li><a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/">A2A y MCP, documentación oficial de A2A</a></li>
+<li><a href="https://aaif.io/blog/a2a-v1-0-a-builder-s-guide-part-1-discovery-tasks-and-clients">Guía de A2A 1.0: descubrimiento, tareas y clientes</a></li>
+<li><a href="https://code.claude.com/docs/en/plugins-reference">Claude Code: referencia de plugins</a></li>
+<li><a href="https://code.claude.com/docs/en/plugins/org">Claude Code: plugins en una organización</a></li>
+<li><a href="https://code.claude.com/docs/en/plugins/dependencies">Claude Code: dependencias entre plugins</a></li>
+<li><a href="https://code.claude.com/docs/en/plugins/security">Claude Code: seguridad de los plugins</a></li>
+<li><a href="https://www.nuget.org/packages/ModelContextProtocol.AspNetCore">NuGet: ModelContextProtocol.AspNetCore</a></li>
+<li><a href="https://www.nuget.org/packages/A2A.AspNetCore">NuGet: A2A.AspNetCore</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-mcp">Microsoft: autenticación de servidores MCP</a></li>
+<li><a href="https://learn.microsoft.com/en-us/entra/agent-id/client-id-metadata-documents">Microsoft Entra: registro de clientes por metadatos (versión previa)</a></li>
+</ul>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js"></script>
+<script>
+{
+  const copy=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent=o,1600)};
+  for(const b of document.querySelectorAll('[data-copy]'))b.onclick=()=>copy(b,b.closest('div').querySelector('pre').textContent);
+
+  const figs=[...document.querySelectorAll('.draw')].map(el=>({el,src:el.querySelector('pre').textContent}));
+  figs.forEach(({el,src},i)=>{const b=document.createElement('button');b.type='button';b.id='m'+i;b.textContent='Copiar Mermaid';b.onclick=()=>copy(b,src);el.parentElement.querySelector('figcaption').append(b)});
+
+  const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+  const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+  let run=0;
+  const draw=async()=>{
+    if(!window.mermaid)return;
+    const me=++run,d=isDark(),ink=d?'#f2f2ee':'#111111',box=d?'#1a1a19':'#ffffff',plane=d?'#2b2b29':'#d8d8d4',area=d?'#353532':'#e9e9e6';
+    mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',fontFamily:'"Hanken Grotesk",system-ui,sans-serif',
+      flowchart:{curve:'basis',nodeSpacing:36,rankSpacing:56,padding:14,wrappingWidth:340,subGraphTitleMargin:{top:6,bottom:10}},sequence:{mirrorActors:false,messageMargin:30,actorMargin:44,width:170,messageFontSize:16,actorFontSize:16,noteFontSize:16},
+      themeVariables:{darkMode:d,fontSize:'16px',background:plane,primaryColor:box,primaryTextColor:ink,primaryBorderColor:ink,secondaryColor:area,tertiaryColor:area,lineColor:ink,textColor:ink,
+        mainBkg:box,nodeBorder:ink,clusterBkg:plane,clusterBorder:d?'#8d8d87':'#8a8a85',titleColor:ink,edgeLabelBackground:plane,
+        actorBkg:box,actorBorder:ink,actorTextColor:ink,actorLineColor:ink,signalColor:ink,signalTextColor:ink,noteBkgColor:area,noteBorderColor:ink,noteTextColor:ink,
+        labelColor:ink,stateLabelColor:ink,transitionColor:ink,transitionLabelColor:ink,specialStateColor:ink,labelBackgroundColor:plane}});
+    for(const [i,f] of figs.entries()){
+      try{const {svg}=await mermaid.render('g'+i+'r'+me,f.src);if(me!==run)return;f.el.innerHTML=svg}catch(e){console.error('Diagrama '+i,e)}
+    }
+  };
+  document.fonts.load('16px "Hanken Grotesk"').catch(()=>{}).then(draw);
+  mq.addEventListener('change',draw);
+  const themeWatch=new MutationObserver(draw);themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
