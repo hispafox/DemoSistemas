@@ -1,0 +1,7 @@
+{
+  "name": "produccion",
+  "description": "Procedimientos de producción",
+  "dependencies": [
+    "base-ingenieria"
+  ]
+}

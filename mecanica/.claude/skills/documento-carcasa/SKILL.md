@@ -15,14 +15,13 @@ Electrónica coloca la placa con este documento y producción monta con él. Los
 
 2. **Rellena con lo que te han dado.** Copia los valores tal cual, con su unidad, e indica de dónde sale cada uno (persona, plano, correo, versión anterior). Longitudes en mm, temperaturas en °C y potencias en W.
 
+   La "altura admitida" es el límite que fija mecánica para los componentes, no lo que mide hoy el más alto: ese dato es de electrónica y va en la cuenta de "Avisos". Si nadie ha fijado el límite, es un pendiente.
+
 3. **Marca lo que falta.** Escribe `Pendiente` en su sitio y añádelo a la tabla de pendientes, con a quién preguntar. Esto incluye tolerancias, referencias ambiguas ("a 5 mm del borde": ¿de la placa o de la carcasa?) y valores habituales que nadie ha confirmado. Si propones uno, ponlo como pregunta en esa tabla, no como dato.
 
    La tabla la lee otro departamento, así que tiene que ser corta. Pon primero lo que impide trabajar a electrónica o a producción, junta en una fila lo que se pregunta a la vez (todas las tolerancias, por ejemplo) y deja fuera los detalles que solo importan dentro de mecánica: esos van en tu respuesta.
 
-4. **Comprueba que los números encajan entre sí.** Al menos:
-   - Separador + grosor de placa + componente más alto de la cara superior ≤ altura interior útil.
-   - Componente más alto de la cara inferior < separador.
-   - Taladros y aberturas dentro de las medidas de la carcasa.
+4. **Comprueba que los números encajan.** Usa la skill `comprobar-encaje` (plugin `base-ingenieria`) para la placa. Mira además que los taladros y las aberturas caen dentro de las medidas de la carcasa.
 
    Si algo no encaja, escribe la cuenta en "Avisos" y no corrijas el dato: la decisión es de una persona. Si falta un dato para comprobarlo, dilo.
 

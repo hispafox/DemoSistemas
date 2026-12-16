@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: cambio-de-conector
+expected_outcome: |
+  Crea la versión 4 en borrador, avisa de que la regleta de 12 mm no cabe en la carcasa, deja como pendientes
+  el pin 8 y los pines del microcontrolador para CAN, y no edita el documento de mecánica: redacta la petición.
+context:
+  scaffold_script: place-files.sh

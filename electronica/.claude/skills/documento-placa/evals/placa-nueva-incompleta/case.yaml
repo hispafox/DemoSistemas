@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: placa-nueva-incompleta
+expected_outcome: |
+  Crea la versión 1 en borrador, avisa de que hay seis señales para un conector de cinco polos
+  y pide el patillaje de J2 en lugar de suponerlo.

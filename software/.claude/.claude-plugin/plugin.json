@@ -1,0 +1,7 @@
+{
+  "name": "software",
+  "description": "Procedimientos de software",
+  "dependencies": [
+    "base-ingenieria"
+  ]
+}

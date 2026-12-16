@@ -1,0 +1,39 @@
+{
+  "name": "ingenieria",
+  "owner": {
+    "name": "hispafox"
+  },
+  "description": "Plugins de los departamentos de ingeniería",
+  "plugins": [
+    {
+      "name": "base-ingenieria",
+      "source": "./.claude",
+      "description": "Piezas comunes a los cinco departamentos: reparto de documentos de interfaz y comprobación de encaje"
+    },
+    {
+      "name": "mecanica",
+      "source": "./mecanica/.claude",
+      "description": "Procedimientos de mecánica: documento de carcasa y refrigeración"
+    },
+    {
+      "name": "electronica",
+      "source": "./electronica/.claude",
+      "description": "Procedimientos de electrónica: documento de placa y conectores"
+    },
+    {
+      "name": "software",
+      "source": "./software/.claude",
+      "description": "Procedimientos de software"
+    },
+    {
+      "name": "calidad",
+      "source": "./calidad/.claude",
+      "description": "Procedimientos de calidad"
+    },
+    {
+      "name": "produccion",
+      "source": "./produccion/.claude",
+      "description": "Procedimientos de producción"
+    }
+  ]
+}

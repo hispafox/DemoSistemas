@@ -19,7 +19,7 @@ Primera versión.
 
 ## Avisos
 
-Ninguno. 5 + 1,6 + 10 = 16,6 mm, por debajo de los 18 mm de altura interior.
+Ninguno. El componente más alto mide 10 mm: 5 + 1,6 + 10 = 16,6 mm, por debajo de los 18 mm de altura interior.
 
 ## Sistema de referencia
 
@@ -34,8 +34,8 @@ Origen en la esquina interior inferior izquierda de la base, vista desde arriba.
 | Altura interior útil (Z) | 18 | ±0,2 | Plano S200-CAR-001 |
 | Separador bajo la placa | 5 | ±0,1 | Plano S200-CAR-001 |
 | Grosor de placa previsto | 1,6 | ±0,16 | Placa y conectores, versión 3 |
-| Altura máxima, cara superior | 10 | 0 / -0,5 | Placa y conectores, versión 3 |
-| Altura máxima, cara inferior | 3 | 0 / -0,5 | Placa y conectores, versión 3 |
+| Altura admitida, cara superior | 11 | - | Mecánica, con 0,4 mm de holgura hasta la tapa |
+| Altura admitida, cara inferior | 3 | - | Mecánica, por la almohadilla del regulador |
 
 Zonas sin componentes: 8 mm de diámetro alrededor de cada taladro.
 

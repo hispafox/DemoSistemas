@@ -34,8 +34,8 @@
 | Altura interior útil (Z) | | | |
 | Separador bajo la placa | | | |
 | Grosor de placa previsto | | | |
-| Altura máxima, cara superior | | | |
-| Altura máxima, cara inferior | | | |
+| Altura admitida, cara superior | | | |
+| Altura admitida, cara inferior | | | |
 
 Zonas sin componentes: {posición y medidas, o "Ninguna"}
 

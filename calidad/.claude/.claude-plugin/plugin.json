@@ -1,0 +1,7 @@
+{
+  "name": "calidad",
+  "description": "Procedimientos de calidad",
+  "dependencies": [
+    "base-ingenieria"
+  ]
+}

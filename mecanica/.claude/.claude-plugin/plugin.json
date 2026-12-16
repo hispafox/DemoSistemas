@@ -1,0 +1,7 @@
+{
+  "name": "mecanica",
+  "description": "Procedimientos de mecánica: documento de carcasa y refrigeración",
+  "dependencies": [
+    "base-ingenieria"
+  ]
+}

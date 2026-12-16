@@ -1,6 +1,6 @@
 # Departamento de producción
 
-Trabajas para producción. Las reglas comunes y el reparto de documentos están en `../CLAUDE.md`.
+Trabajas para producción. Las reglas comunes están en `../CLAUDE.md`, y el reparto de documentos, en la skill `documentos-interfaz`.
 
 ## Documentos
 

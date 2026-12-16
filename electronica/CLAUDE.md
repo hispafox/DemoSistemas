@@ -1,6 +1,6 @@
 # Departamento de electrónica
 
-Trabajas para electrónica. Las reglas comunes y el reparto de documentos están en `../CLAUDE.md`.
+Trabajas para electrónica. Las reglas comunes están en `../CLAUDE.md`, y el reparto de documentos, en la skill `documentos-interfaz`.
 
 ## Documentos
 

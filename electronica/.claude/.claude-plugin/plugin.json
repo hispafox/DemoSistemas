@@ -1,0 +1,7 @@
+{
+  "name": "electronica",
+  "description": "Procedimientos de electrónica: documento de placa y conectores",
+  "dependencies": [
+    "base-ingenieria"
+  ]
+}
