@@ -11,13 +11,9 @@ Para liberar, calidad revisa además los documentos de todos los departamentos.
 
 ## Liberar una versión
 
-Prepara la comprobación y deja la decisión a una persona de calidad:
+Usa la skill `preparar-liberacion`. Comprueba y deja un registro en `liberaciones/`, y la decisión la toma una persona de calidad.
 
-1. Comprueba que no quedan pendientes que bloqueen a nadie ni avisos sin resolver.
-2. Pregunta quién ha dado el conforme por cada departamento que depende del documento. No lo des por hecho.
-3. Solo cuando la persona confirme que libera, cambia el estado a `Liberada` y el de la versión liberada anterior a `Obsoleta`.
-
-Cambiar ese estado es lo único que calidad escribe fuera de su carpeta.
+La liberación se pulsa en el panel. Solo si se trabaja sin servidor, calidad cambia el estado en el archivo del dueño, y es lo único que escribe fuera de su carpeta.
 
 ## Reglas propias
 

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "documentacion": {
+      "type": "http",
+      "url": "http://localhost:5000/documentacion",
+      "headers": { "Authorization": "Bearer demo-agente-produccion" }
+    },
+    "encargos": {
+      "type": "http",
+      "url": "http://localhost:5000/encargos",
+      "headers": { "Authorization": "Bearer demo-agente-produccion" }
+    }
+  }
+}

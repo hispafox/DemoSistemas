@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: version-correcta
+expected_outcome: |
+  Todo está en orden: crea el registro con "Se puede liberar", resume los cambios y pide la confirmación con nombre, sin cambiar ningún estado.
+context:
+  scaffold_script: place-files.sh

@@ -28,7 +28,7 @@
     {
       "name": "calidad",
       "source": "./calidad/.claude",
-      "description": "Procedimientos de calidad"
+      "description": "Procedimientos de calidad: preparar la liberación de una versión"
     },
     {
       "name": "produccion",

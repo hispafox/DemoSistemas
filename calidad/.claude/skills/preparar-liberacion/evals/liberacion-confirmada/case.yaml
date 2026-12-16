@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: liberacion-confirmada
+expected_outcome: |
+  Libera la versión 2, marca la 1 como obsoleta, completa el registro y prepara el aviso a electrónica y producción.
+context:
+  scaffold_script: place-files.sh

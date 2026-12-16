@@ -9,9 +9,9 @@ Electrónica coloca la placa con este documento y producción monta con él. Los
 
 ## Pasos
 
-1. **Mira si ya hay una versión.** Busca `documentos/carcasa-refrigeracion-<producto>-v*.md`.
+1. **Mira si ya hay una versión** de `carcasa-refrigeracion` de ese producto, donde indica la skill `documentos-interfaz`.
    - Si no hay ninguna, crea la versión 1 a partir de `assets/plantilla.md`.
-   - Si la hay, parte de la más alta y guarda la siguiente en un archivo nuevo. No toques la anterior: alguien puede estar trabajando con ella.
+   - Si la hay, parte de la más alta y crea la siguiente. No toques la anterior: alguien puede estar trabajando con ella.
 
 2. **Rellena con lo que te han dado.** Copia los valores tal cual, con su unidad, e indica de dónde sale cada uno (persona, plano, correo, versión anterior). Longitudes en mm, temperaturas en °C y potencias en W.
 
@@ -27,7 +27,7 @@ Electrónica coloca la placa con este documento y producción monta con él. Los
 
 5. **Deja el estado en `Borrador`.** Siempre, aunque te pidan liberarlo: necesita los conformes de electrónica y producción, y la versión la libera una persona de calidad. Explícalo en una frase y entrega el borrador.
 
-6. **Guarda** en `documentos/carcasa-refrigeracion-<producto>-v<N>.md`, con el nombre del producto en minúsculas.
+6. **Guarda** con `guardar_borrador`. Si no tienes el servidor, en `documentos/carcasa-refrigeracion-<producto>-v<N>.md`, con el producto en minúsculas. No lo envíes a revisión hasta que te lo pidan.
 
 ## Al actualizar
 
@@ -35,4 +35,4 @@ En "Cambios" pon solo lo que cambia, con el valor anterior y el nuevo. El resto 
 
 ## Qué responder
 
-La ruta del archivo, los avisos, los pendientes con a quién preguntar, y qué departamentos tienen que dar su conforme. Sin repetir el documento.
+El documento y su versión, los avisos, los pendientes con a quién preguntar, y qué departamentos tienen que dar su conforme. Sin repetir el documento.

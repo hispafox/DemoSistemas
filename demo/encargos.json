@@ -1,0 +1,20 @@
+[
+  {
+    "de": "produccion",
+    "para": "mecanica",
+    "producto": "s200",
+    "asunto": "La tapa no asienta bien en 3 de 40 unidades",
+    "detalle": "Lote 118, carcasa versión 1. En las unidades 12, 27 y 31 la junta sobresale por la esquina del taladro T2 al cerrar a 0,8 N·m. Las hemos apartado. ¿Es la junta o el alojamiento?",
+    "tipo": "carcasa-refrigeracion",
+    "version": 1
+  },
+  {
+    "de": "calidad",
+    "para": "software",
+    "producto": "s200",
+    "asunto": "Confirmar el tiempo de calentamiento del sensor",
+    "detalle": "En el banco medimos 52 s de media en el calentamiento del sensor, y el documento dice 45 s. ¿Es una variación normal o hay que corregir el documento?",
+    "tipo": "senales-protocolos",
+    "version": 1
+  }
+]

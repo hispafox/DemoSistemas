@@ -9,13 +9,11 @@ Tres departamentos trabajan con este documento: mecánica abre los huecos de la 
 
 ## Pasos
 
-1. **Mira si ya hay una versión.** Busca `documentos/placa-conectores-<producto>-v*.md`.
+1. **Mira si ya hay una versión** de `placa-conectores` de ese producto, donde indica la skill `documentos-interfaz`.
    - Si no hay ninguna, crea la versión 1 a partir de `assets/plantilla.md`.
-   - Si la hay, parte de la más alta y guarda la siguiente en un archivo nuevo. No toques la anterior: alguien puede estar trabajando con ella.
+   - Si la hay, parte de la más alta y crea la siguiente. No toques la anterior: alguien puede estar trabajando con ella.
 
-2. **Lee lo que han publicado los demás sobre ese producto**, si existe:
-   - `../mecanica/documentos/carcasa-refrigeracion-<producto>-v*.md`
-   - `../software/documentos/senales-protocolos-<producto>-v*.md`
+2. **Lee lo que han publicado los demás sobre ese producto**, si existe: `carcasa-refrigeracion`, de mecánica, y `senales-protocolos`, de software.
 
    Usa la última versión liberada. Si hay un borrador posterior, menciónalo. Apunta en la cabecera con qué versión has trabajado y mide las posiciones desde el mismo origen que la carcasa.
 
@@ -35,7 +33,7 @@ Tres departamentos trabajan con este documento: mecánica abre los huecos de la 
 
 6. **Deja el estado en `Borrador`.** Siempre, aunque te pidan liberarlo: necesita los conformes de mecánica, software y producción, y la versión la libera una persona de calidad.
 
-7. **Guarda** en `documentos/placa-conectores-<producto>-v<N>.md`, con el nombre del producto en minúsculas.
+7. **Guarda** con `guardar_borrador`. Si no tienes el servidor, en `documentos/placa-conectores-<producto>-v<N>.md`, con el producto en minúsculas. No lo envíes a revisión hasta que te lo pidan.
 
 ## Al actualizar
 
@@ -45,8 +43,8 @@ En "Cambios" pon solo lo que cambia, con el valor anterior, el nuevo y a quién 
 - Patillaje o pines del microcontrolador: software y producción.
 - Potencia o dónde se concentra el calor: mecánica.
 
-El resto se conserva igual. Si el cambio obliga a otro departamento a tocar su documento, no lo edites tú: redacta en tu respuesta el mensaje para pedírselo.
+El resto se conserva igual. Si el cambio obliga a otro departamento a tocar su documento, no lo edites tú: redacta el mensaje para pedírselo y ofrece enviarlo como encargo.
 
 ## Qué responder
 
-La ruta del archivo, los avisos, los pendientes con a quién preguntar, qué departamentos tienen que dar su conforme y, si procede, los mensajes para ellos. Sin repetir el documento.
+El documento y su versión, los avisos, los pendientes con a quién preguntar, qué departamentos tienen que dar su conforme y, si procede, los mensajes para ellos. Sin repetir el documento.

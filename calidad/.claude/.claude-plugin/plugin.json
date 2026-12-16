@@ -1,6 +1,6 @@
 {
   "name": "calidad",
-  "description": "Procedimientos de calidad",
+  "description": "Procedimientos de calidad: preparar la liberación de una versión",
   "dependencies": [
     "base-ingenieria"
   ]
