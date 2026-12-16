@@ -80,7 +80,7 @@ ol.steps p{font-size:16px;margin:0}
 
 <section class="band plane" style="padding-top:clamp(24px,3vw,40px)"><div class="in">
 <figure>
-<div class="draw scroll" style="--min:640px" role="img" aria-label="Los agentes de mecánica, electrónica, software, calidad y producción entran por una única puerta que comprueba identidad y permisos, y desde ahí llegan a los servidores MCP de Documentación y Encargos y a los de cada aplicación."><pre>flowchart TB
+<div class="draw scroll" style="--min:860px" role="img" aria-label="Los agentes de mecánica, electrónica, software, calidad y producción entran por una única puerta que comprueba identidad y permisos, y desde ahí llegan a los servidores MCP de Documentación y Encargos y a los de cada aplicación. Las personas dan conformes y liberan desde el panel web."><pre>flowchart TB
   subgraph dep["Agentes, cada uno con el plugin de su departamento"]
     direction TB
     M["Mecánica"]
@@ -89,11 +89,12 @@ ol.steps p{font-size:16px;margin:0}
     CA["Calidad"]
     PR["Producción"]
   end
+  N["Personas, en el panel web&lt;br/>conformes y liberación"]
   P["Puerta de entrada&lt;br/>identidad, permisos y registro"]
   subgraph hub["Servidores MCP comunes"]
     direction TB
-    K["Documentación&lt;br/>buscar, proponer, liberar"]
-    E["Encargos&lt;br/>pedir, dar conforme, seguir"]
+    K["Documentación&lt;br/>buscar, leer, redactar"]
+    E["Encargos&lt;br/>pedir, responder, seguir"]
     S[("Documentos de interfaz&lt;br/>y sus versiones")]
     T[("Encargos con enlace&lt;br/>a sus documentos")]
     K -->|"guarda"| S
@@ -101,11 +102,12 @@ ol.steps p{font-size:16px;margin:0}
   end
   A["MCP de aplicaciones&lt;br/>PDM, ECAD, Git, ERP"]
   dep -->|"MCP, con la identidad de cada persona"| P
+  N -->|"decisiones"| P
   P -->|"según permiso"| hub
   P -->|"según permiso"| A
   classDef clave fill:#ffe600,stroke:#111111,color:#111111
   class K,E clave</pre></div>
-<figcaption><span>En amarillo, lo que hay que construir desde cero. Aplicaciones, identificadores y casos son de ejemplo en toda la página.</span></figcaption>
+<figcaption><span>En amarillo, los dos servidores que comparten todos. Aplicaciones, identificadores y casos son de ejemplo en toda la página.</span></figcaption>
 </figure>
 </div></section>
 
@@ -150,40 +152,37 @@ ol.steps p{font-size:16px;margin:0}
 <section class="band plane" id="encargo"><div class="in">
 <div class="two head">
   <h2>El cambio de un conector, desde electrónica hasta la línea</h2>
-  <p>El encargo lleva remitente, destinatarios, producto, documentos enlazados y los conformes que faltan. Viaja el enlace al documento, nunca una copia: así producción no monta con un PDF antiguo que alguien guardó en su escritorio.</p>
+  <p>Al enviar una versión a revisión, el servidor crea un encargo para cada departamento que depende de ella y otro para calidad. Viaja el enlace al documento, nunca una copia: así producción no monta con un PDF antiguo que alguien guardó en su escritorio.</p>
 </div>
 <figure>
-<div class="draw scroll" style="--min:980px" role="img" aria-label="Secuencia: electrónica prepara la versión 4 y crea un encargo, mecánica y software dan su conforme, calidad libera la versión y producción la recibe."><pre>sequenceDiagram
+<div class="draw scroll" style="--min:940px" role="img" aria-label="Secuencia: electrónica envía la versión 4 a revisión, el servidor crea los encargos, una persona de mecánica, otra de software y otra de producción dan su conforme en el panel, una de calidad la libera y los tres departamentos reciben el aviso."><pre>sequenceDiagram
   participant EL as Electrónica
-  participant E as MCP Encargos
   participant K as MCP Documentación
-  participant MS as Mecánica y software
+  participant E as MCP Encargos
+  participant MS as Mecánica, software&lt;br/>y producción
   participant CA as Calidad
-  participant PR as Producción
-  EL->>K: Versión 4 de ifz-12: otro conector
-  EL->>E: Revisar ifz-12 versión 4
-  E-->>EL: enc-107, pendiente
-  Note over E,MS: Espera hasta que arranquen sus agentes
+  EL->>K: Guarda la versión 4 de la placa
+  EL->>K: La envía a revisión
+  K->>E: Crea un encargo para cada revisor
+  Note over E,CA: Esperan hasta que arranquen sus agentes
   MS->>E: ¿Qué tengo pendiente?
-  E-->>MS: enc-107
+  E-->>MS: Dar conforme a la versión 4
   MS->>K: Lee la versión 4
-  Note over MS: Una persona de&lt;br/>cada equipo aprueba
-  MS->>E: Dos conformes
+  Note over MS: En el panel, una persona de&lt;br/>cada equipo da el conforme
   CA->>E: ¿Qué tengo pendiente?
-  E-->>CA: enc-107, con los dos conformes
-  Note over CA: Una persona&lt;br/>decide liberar
-  CA->>K: Libera la versión 4
-  CA->>E: Cierra enc-107 y avisa a producción
-  PR->>E: ¿Hay algo nuevo?
-  E-->>PR: ifz-12, versión 4 liberada
-  PR->>K: Lee la versión 4</pre></div>
+  E-->>CA: Revisar la versión 4
+  CA->>K: La lee, con los conformes recibidos
+  Note over CA: En el panel, una&lt;br/>persona la libera
+  K->>E: Avisa de que está liberada
+  MS->>E: ¿Hay algo nuevo?
+  E-->>MS: Versión 4 liberada</pre></div>
 <figcaption><span>Estados del encargo: pendiente, en curso, falta información, terminado y rechazado. Se corresponden con los de A2A, por si un día hace falta un puente.</span></figcaption>
 </figure>
-<p class="mt">El camino también funciona al revés. Si en la línea una pieza no encaja, producción abre un encargo a mecánica con la foto, la versión con la que estaba montando y el número de serie.</p>
+<p class="mt">El camino también funciona al revés. Si en la línea una pieza no encaja, producción abre un encargo a mecánica con la versión con la que estaba montando, el número de serie y lo que ha visto.</p>
 <div class="mt">
 <h3 style="margin-bottom:20px">MCP no despierta a un agente parado. Hay tres maneras de hacerlo</h3>
 <div class="cols">
-  <div><h3>Al abrir la sesión</h3><p>El plugin consulta la bandeja y enseña lo pendiente. Es la más barata y la recomendada para empezar. Depende de que alguien abra la sesión.</p></div>
+  <div><h3>Al abrir la sesión</h3><p>El plugin consulta la bandeja y enseña lo pendiente. Es la más barata y la recomendada para empezar. En la demostración aún no es automático: hay que preguntarle al agente qué tiene pendiente.</p></div>
   <div><h3>Con una tarea programada</h3><p>El agente revisa la bandeja cada cierto tiempo. Puede encajar en calidad si revisa por lotes. Gasta uso aunque no haya nada nuevo.</p></div>
   <div><h3>Con un servicio propio</h3><p>Un proceso detecta el encargo y lanza el agente en ese momento. Es inmediato, pero añade coste de API por encargo y un servicio que mantener. Mejor decidirlo con las cifras del piloto.</p></div>
 </div></div>
@@ -205,23 +204,23 @@ ol.steps p{font-size:16px;margin:0}
 <tr><td>Montaje y carga de firmware</td><td>Producción</td><td>Mecánica, software, calidad</td><td>Secuencia, útiles, pares de apriete y programación</td></tr>
 </tbody></table>
 <figure class="plane mt" style="padding:clamp(20px,3vw,40px)">
-<div class="draw scroll" style="--min:620px" role="img" aria-label="Cada versión pasa de borrador a en revisión, vuelve a borrador si falta un conforme, queda liberada cuando calidad da el visto bueno y pasa a obsoleta cuando la sustituye la siguiente."><pre>stateDiagram-v2
+<div class="draw scroll" style="--min:620px" role="img" aria-label="Cada versión pasa de borrador a en revisión, vuelve a borrador si alguien pide cambios, queda liberada cuando calidad da el visto bueno y pasa a obsoleta cuando la sustituye la siguiente."><pre>stateDiagram-v2
   direction LR
   [*] --> Borrador
   state "En revisión" as Revision
   Borrador --> Revision: el dueño la envía
-  Revision --> Borrador: falta un conforme
+  Revision --> Borrador: se piden cambios
   Revision --> Liberada: calidad la libera
   Liberada --> Obsoleta: la sustituye la siguiente
   Obsoleta --> [*]
   classDef clave fill:#ffe600,stroke:#111111,color:#111111
   class Liberada clave</pre></div>
-<figcaption><span>Estados de cada versión. Producción solo ve las liberadas, y esa regla la aplica el servidor.</span></figcaption>
+<figcaption><span>Estados de cada versión. Un borrador solo lo ve su dueño, y en revisión, quienes tienen que aprobarlo. Si no se pide otra, el servidor da siempre la liberada.</span></figcaption>
 </figure>
 <div class="cols mt">
   <div><h3>El CAD nativo se queda en su sitio</h3><p>Sigue en el PDM, con su bloqueo de edición. Se comparte lo que el agente de otra área puede leer: un PDF acotado, una lista de materiales o un mapa de pines en tabla. El STEP y el IDX siguen siendo para las personas y sus programas.</p></div>
-  <div><h3>Herramientas de Documentación</h3><p><code>buscar_documentos</code>, <code>leer_version</code>, <code>proponer_version</code>, <code>liberar_version</code></p></div>
-  <div><h3>Herramientas de Encargos</h3><p><code>crear_encargo</code>, <code>listar_pendientes</code>, <code>pedir_aclaracion</code>, <code>dar_conforme</code>, <code>cerrar_encargo</code></p></div>
+  <div><h3>Herramientas de Documentación</h3><p><code>buscar_documentos</code>, <code>leer_version</code>, <code>guardar_borrador</code>, <code>enviar_a_revision</code></p></div>
+  <div><h3>Herramientas de Encargos</h3><p><code>listar_encargos</code>, <code>leer_encargo</code>, <code>crear_encargo</code>, <code>responder_encargo</code></p></div>
 </div>
 </div></section>
 
@@ -255,7 +254,7 @@ ol.steps p{font-size:16px;margin:0}
 </figure>
 <h3 class="mt" style="margin-bottom:20px">Qué llevaría cada plugin</h3>
 <div class="cols">
-  <div><h3>base-ingenieria</h3><p>Conexión a los dos servidores, vocabulario común, plantilla de documento de interfaz y aviso de pendientes.</p></div>
+  <div><h3>base-ingenieria</h3><p>Conexión a los dos servidores, reparto de documentos y comprobación de si la placa cabe en la carcasa.</p></div>
   <div><h3>mecanica</h3><p>Comprobación de montaje y tolerancias, y exportación de planos acotados para los demás.</p></div>
   <div><h3>electronica</h3><p>Revisión de esquemas y reglas de diseño, lista de materiales y contorno de placa para mecánica.</p></div>
   <div><h3>software</h3><p>Paso del mapa de pines a código, revisión de firmware y comprobación de que corresponde a la placa.</p></div>
@@ -284,24 +283,22 @@ ol.steps p{font-size:16px;margin:0}
   "mcpServers": {
     "documentacion": {
       "type": "http",
-      "url": "https://agentes.example.com/documentacion"
+      "url": "https://agentes.example.com/documentacion",
+      "headers": { "Authorization": "Bearer ${AGENTES_CLAVE}" }
     },
     "encargos": {
       "type": "http",
-      "url": "https://agentes.example.com/encargos"
+      "url": "https://agentes.example.com/encargos",
+      "headers": { "Authorization": "Bearer ${AGENTES_CLAVE}" }
     }
   }
 }</pre></div>
   <div><header><span>Electrónica: <code>.claude-plugin/plugin.json</code></span><button type="button" data-copy id="c2">Copiar</button></header>
 <pre>{
   "name": "electronica",
-  "version": "1.0.0",
   "description": "Procedimientos de electrónica",
   "dependencies": [
-    {
-      "name": "base-ingenieria",
-      "version": "^1.0"
-    }
+    "base-ingenieria"
   ]
 }</pre></div>
   <div><header><span>Producto B: <code>.claude/settings.json</code></span><button type="button" data-copy id="c3">Copiar</button></header>
@@ -337,15 +334,15 @@ ol.steps p{font-size:16px;margin:0}
 <div class="cols mt">
   <div><h3>A2A no se descarta, se aplaza</h3><p>Su propia documentación recomienda combinarlos: MCP para las herramientas y A2A entre agentes. Cuando llegue el caso, el servidor de Encargos hace de puente y los departamentos no notan el cambio.</p></div>
   <div><h3>En .NET la madurez también decide</h3><p>El SDK de MCP es estable (<code>ModelContextProtocol.AspNetCore</code> 2.4.1). El de A2A sigue en versión previa (<code>A2A.AspNetCore</code> 1.0.0-preview4). Consultado en NuGet el 16 de diciembre de 2026.</p></div>
-  <div><h3>El MCP actual encaja con este diseño</h3><p>La revisión 2026-07-28 elimina las sesiones del protocolo, y el estado viaja como identificador en cada llamada. Es lo que hacen <code class="nb">ifz-12</code> y <code class="nb">enc-107</code>.</p></div>
+  <div><h3>El MCP actual encaja con este diseño</h3><p>La revisión 2026-07-28 elimina las sesiones del protocolo, y el estado viaja como identificador en cada llamada. Es lo que hace un encargo como <code class="nb">enc-107</code>.</p></div>
 </div>
 </div></section>
 
 <section class="band" id="seguridad"><div class="in">
 <h2 class="head">Las reglas se aplican en el servidor, porque el plugin se puede saltar</h2>
 <div class="cols">
-  <div><h3>El permiso se comprueba en cada llamada</h3><p>Por producto y con la identidad real de la persona, nunca con una cuenta compartida por departamento. Planos y esquemas son propiedad intelectual, y quien conozca la dirección puede conectarse sin el plugin.</p></div>
-  <div><h3>Liberar siempre lo hace una persona</h3><p>El agente de calidad prepara la comprobación y señala lo que falta. La herramienta de liberar exige la confirmación de alguien autorizado.</p></div>
+  <div><h3>El permiso se comprueba en cada llamada</h3><p>Según el departamento y el documento, y con la identidad real de la persona, nunca con una cuenta compartida por departamento. Planos y esquemas son propiedad intelectual, y quien conozca la dirección puede conectarse sin el plugin.</p></div>
+  <div><h3>Las decisiones son de personas</h3><p>Dar un conforme, pedir cambios y liberar se hace en el panel web. Los agentes no tienen ninguna herramienta para eso, y su clave no sirve en el panel: preparan la comprobación y señalan lo que falta.</p></div>
   <div><h3>Lo que escribe otro agente es información</h3><p>Un documento, un encargo o la hoja de datos de un proveedor pueden traer instrucciones coladas. El agente que los recibe no las obedece.</p></div>
   <div><h3>Todo queda registrado</h3><p>Persona, agente, herramienta, versión, producto y quién dio cada conforme. Si aparece un fallo en la línea, se puede reconstruir qué se aprobó y con qué datos.</p></div>
   <div><h3>Solo plugins del catálogo propio</h3><p>Un plugin ejecuta código con los permisos del usuario. Limita los catálogos con <code>strictKnownMarketplaces</code> y revisa cada cambio como código.</p></div>
@@ -358,9 +355,10 @@ ol.steps p{font-size:16px;margin:0}
   <h2>Empezar por un solo producto y sus documentos de interfaz</h2>
   <p>Una sola aplicación ASP.NET Core con dos rutas MCP basta para arrancar. Ella misma valida la identidad y escribe el registro, así que la puerta de entrada puede esperar a ser un producto aparte, que suele ser de pago.</p>
 </div>
+<p style="margin-bottom:28px"><b style="font-weight:500">Ya hay una demostración de las dos primeras fases</b>, con datos inventados y claves de ejemplo en lugar de la identidad de la empresa. Faltan el aviso al abrir la sesión, las skills de software y producción, y la conexión con las aplicaciones.</p>
 <ol class="steps">
 <li><h3>Documentación en lectura</h3><p>Servidor de Documentación y plugin <code>base-ingenieria</code>, con los documentos de interfaz de un producto y los cinco departamentos leyendo.</p><p class="note">Sigue adelante cuando producción y diseño encuentren la misma versión liberada sin preguntar a nadie.</p></li>
-<li><h3>Encargos, conformes y liberación</h3><p>Servidor de Encargos, aviso al abrir la sesión y los plugins de electrónica, mecánica, software y calidad.</p><p class="note">Sigue adelante cuando un cambio de conector llegue a la línea con todos sus conformes y sin un solo correo.</p></li>
+<li><h3>Encargos, conformes y liberación</h3><p>Servidor de Encargos, panel web para las decisiones, aviso al abrir la sesión y los plugins de electrónica, mecánica, software y calidad.</p><p class="note">Sigue adelante cuando un cambio de conector llegue a la línea con todos sus conformes y sin un solo correo.</p></li>
 <li><h3>Más productos y aplicaciones</h3><p>Plugin de producción y MCP de PDM, ECAD, Git y ERP, detrás de la misma puerta. Los que manejen el CAD correrán probablemente en la estación de trabajo, junto a la licencia.</p><p class="note">Aquí se valora una puerta de entrada dedicada, si el número de servidores lo pide.</p></li>
 <li><h3>Agentes autónomos, solo si hacen falta</h3><p>Servicio que lanza agentes al llegar un encargo y puente A2A para proveedores y fabricantes externos.</p><p class="note">Requiere haber medido el coste por encargo en las fases anteriores.</p></li>
 </ol>

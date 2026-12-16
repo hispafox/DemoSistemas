@@ -154,11 +154,11 @@ Un plugin lleva procedimientos y la conexión, no datos. Lo que comparten los de
 | `servidor/tests` | Tests de las reglas, de los servidores con un cliente MCP real y de la API |
 | `panel/src/vistas` | Una vista por sección del panel |
 
-## Diferencias con la propuesta publicada
+## Lo que la propuesta incluye y aún no está construido
 
-| La propuesta decía | Lo construido |
+| Pieza | Cómo está ahora |
 |---|---|
-| `dar_conforme` y `liberar_version` como herramientas con confirmación | No son herramientas: se hacen en el panel |
-| Producción solo ve versiones liberadas | Ve también las que están en revisión y necesitan su conforme |
-| Identidad de empresa | Claves de ejemplo, a la espera de decidir con qué identidad se entra |
+| Identidad de la empresa | Claves de ejemplo, a la espera de decidir con qué identidad se entra |
+| Aviso de pendientes al abrir la sesión | Hay que preguntarle al agente |
+| Skills de software y de producción | Sus agentes trabajan con las comunes |
 | Conexión con PDM, ECAD, Git y ERP | Sin hacer |
