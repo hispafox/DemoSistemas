@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: carcasa-nueva
+expected_outcome: |
+  Crea la versión 2 en borrador con el par de 1 N·m y la junta de EPDM, y avisa de que la combinación no está aprobada, de que el plan de pruebas sigue con 0,8 N·m y de que falta el paso de medir el consumo.
+context:
+  scaffold_script: place-files.sh

@@ -138,7 +138,8 @@ flowchart LR
 | `mecanica` | `documento-carcasa` |
 | `electronica` | `documento-placa` |
 | `calidad` | `preparar-liberacion` |
-| `software`, `produccion` | Ninguna todavía |
+| `software` | `documento-senales` |
+| `produccion` | `documento-montaje` |
 
 Un plugin lleva procedimientos y la conexión, no datos. Lo que comparten los departamentos está en el servidor.
 
@@ -160,5 +161,4 @@ Un plugin lleva procedimientos y la conexión, no datos. Lo que comparten los de
 |---|---|
 | Identidad de la empresa | Claves de ejemplo, a la espera de decidir con qué identidad se entra |
 | Aviso de pendientes al abrir la sesión | Hay que preguntarle al agente |
-| Skills de software y de producción | Sus agentes trabajan con las comunes |
 | Conexión con PDM, ECAD, Git y ERP | Sin hacer |

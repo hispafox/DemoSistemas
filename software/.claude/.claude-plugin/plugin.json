@@ -1,6 +1,6 @@
 {
   "name": "software",
-  "description": "Procedimientos de software",
+  "description": "Procedimientos de software: documento de señales y protocolos",
   "dependencies": [
     "base-ingenieria"
   ]

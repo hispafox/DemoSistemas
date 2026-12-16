@@ -71,11 +71,10 @@ Un consejo: di siempre de qué producto hablas. Y si una respuesta no cita el do
 | Petición | Qué hace |
 |---|---|
 | «¿Qué ha cambiado en el patillaje del S200?» | Lee la tabla de cambios de la última versión |
-| «Actualiza Señales y protocolos del S200: el mensaje de medida pasa a 48 bytes» | Guarda un borrador con ese cambio |
+| «Sacamos el firmware 2.5.0 del S200: el mensaje de medida pasa a 48 bytes cada 100 ms» | Guarda un borrador con ese cambio, recalcula cuánto se ocupa el bus y dice a quién afecta |
+| «Haz el documento de señales del S300 a partir del código de `firmware/s300`» | Lo redacta citando archivo y línea, y avisa de lo que no cuadra con la placa |
 | «Calidad mide 52 segundos de calentamiento. Contéstale que es normal hasta 55 y que corregiremos el documento» | Responde al encargo |
 | «¿Para qué versión de placa está aprobado el firmware 2.4.0?» | Lo busca en Versiones compatibles |
-
-Todavía no hay una skill propia de software, así que el agente redacta sin una plantilla fija.
 
 ## Calidad
 
@@ -98,6 +97,8 @@ El agente prepara la revisión. **Quien libera eres tú, en el panel.**
 |---|---|
 | «¿Con qué par cierro la tapa del S200?» | Da el valor de la versión liberada y la cita |
 | «¿Qué firmware se carga en el S200 y por qué conector?» | Lo busca en Montaje y en Versiones compatibles |
+| «Ya está liberada la carcasa nueva del S200. Actualiza el montaje» | Crea la versión siguiente con el par y la junta nuevos, y comprueba que la combinación está aprobada para fabricar |
+| «Escribe el montaje del S300» | Redacta la secuencia, marca los pares que faltan y avisa si un paso no se puede hacer en ese orden |
 | «En el lote 121 hay dos unidades con el M12 torcido. Avisa a mecánica» | Crea el encargo con la versión con la que se estaba montando |
 | «Mecánica quiere cambiar la junta. ¿Nos cambia algo en el montaje?» | Compara la versión en revisión con vuestro documento, para que decidas si das el conforme |
 

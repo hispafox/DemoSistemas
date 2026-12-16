@@ -1,6 +1,6 @@
 {
   "name": "produccion",
-  "description": "Procedimientos de producción",
+  "description": "Procedimientos de producción: documento de montaje y carga de firmware",
   "dependencies": [
     "base-ingenieria"
   ]

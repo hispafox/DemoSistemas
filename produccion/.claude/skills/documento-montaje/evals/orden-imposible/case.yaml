@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: orden-imposible
+expected_outcome: |
+  Crea la versión 1 en borrador, avisa de que J2 es interior y no se llega a él con la tapa cerrada, y deja pendiente el par de los M3.
+context:
+  scaffold_script: place-files.sh

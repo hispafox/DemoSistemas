@@ -117,7 +117,7 @@ Una skill es una carpeta con un archivo `SKILL.md`. Primero decide dónde va:
 
 Nunca la copies de un departamento a otro: acabarían siendo distintas.
 
-1. Crea la carpeta y el archivo, por ejemplo `software/.claude/skills/documento-senales/SKILL.md`. Toma como modelo [documento-carcasa](../mecanica/.claude/skills/documento-carcasa/SKILL.md).
+1. Crea la carpeta y el archivo, por ejemplo `software/.claude/skills/revisar-firmware/SKILL.md`. Toma como modelo [documento-carcasa](../mecanica/.claude/skills/documento-carcasa/SKILL.md).
 2. Cuida la `description`: es lo que lee Claude para decidir si la usa. Di qué hace y con qué frases se pide.
 3. Añade casos de prueba en `evals/`, como los de las skills que ya hay. Cada uno tiene una petición y las condiciones que debe cumplir la respuesta.
 4. Comprueba el formato con `claude plugin validate software/.claude`.

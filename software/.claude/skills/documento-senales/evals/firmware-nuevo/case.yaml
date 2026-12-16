@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: firmware-nuevo
+expected_outcome: |
+  Crea la versión 2 en borrador, avisa de que la placa tiene RS485_DE en PA1, recalcula la ocupación del bus (4,2 %) y pregunta cómo se sale de la protección de 60 °C.
+context:
+  scaffold_script: place-files.sh
