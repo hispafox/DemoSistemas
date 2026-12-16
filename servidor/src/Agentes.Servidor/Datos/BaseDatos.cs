@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Agentes.Servidor.Datos;
 
@@ -82,6 +83,9 @@ public class HerramientaApagada
     public required string Nombre { get; set; }
 }
 
+/// <summary>SQLite no guarda la zona horaria. Todas las fechas son UTC y así tienen que salir.</summary>
+public class FechaUtc() : ValueConverter<DateTime, DateTime>(f => f, f => DateTime.SpecifyKind(f, DateTimeKind.Utc));
+
 public class BaseDatos(DbContextOptions<BaseDatos> opciones) : DbContext(opciones)
 {
     public DbSet<VersionDocumento> Versiones => Set<VersionDocumento>();
@@ -91,6 +95,7 @@ public class BaseDatos(DbContextOptions<BaseDatos> opciones) : DbContext(opcione
 
     protected override void ConfigureConventions(ModelConfigurationBuilder convenciones)
     {
+        convenciones.Properties<DateTime>().HaveConversion<FechaUtc>();
         convenciones.Properties<EstadoVersion>().HaveConversion<string>();
         convenciones.Properties<EstadoEncargo>().HaveConversion<string>();
     }

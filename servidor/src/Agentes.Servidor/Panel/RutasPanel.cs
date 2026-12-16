@@ -7,6 +7,7 @@ using ModelContextProtocol.Server;
 
 namespace Agentes.Servidor.Panel;
 
+public record DocumentoSubido(string Tipo, string Producto, string Contenido);
 public record Motivo(string Texto);
 public record RespuestaEncargo(string Texto, EstadoEncargo? Estado);
 public record EstadoHerramienta(bool Activa);
@@ -18,7 +19,7 @@ public static class RutasPanel
     {
         // Solo para la demostración: permite elegir persona en el panel sin escribir su clave.
         if (app.Environment.IsDevelopment())
-            app.MapGet("/api/personas", (Configuracion c) => c.Personas.Select(p => new { p.Nombre, p.Departamento, p.Admin, Clave = p.ClavePanel }));
+            app.MapGet("/api/personas", (Configuracion c) => c.Personas.Select(p => new { p.Nombre, p.Departamento, NombreDepartamento = c.NombreDepartamento(p.Departamento), p.Admin, Clave = p.ClavePanel }));
 
         var api = app.MapGroup("/api").RequireAuthorization(Sesion.Panel).AddEndpointFilter(ErroresYRegistro);
 
@@ -35,9 +36,17 @@ public static class RutasPanel
             var version = await documentos.Leer(sesion, id);
             return new { Ficha = Ficha(version, sesion, documentos, configuracion), version.Contenido };
         });
-        api.MapPost("/versiones/{id:int}/conforme", async (int id, HttpContext http, ServicioDocumentos d) => { await d.DarConforme(Sesion.De(http.User), id); });
-        api.MapPost("/versiones/{id:int}/cambios", async (int id, Motivo motivo, HttpContext http, ServicioDocumentos d) => { await d.PedirCambios(Sesion.De(http.User), id, motivo.Texto); });
-        api.MapPost("/versiones/{id:int}/liberar", async (int id, HttpContext http, ServicioDocumentos d) => { await d.Liberar(Sesion.De(http.User), id); });
+        api.MapPost("/versiones", async (DocumentoSubido subido, HttpContext http, ServicioDocumentos d) =>
+            new { (await d.GuardarBorrador(Sesion.De(http.User), subido.Tipo, subido.Producto, subido.Contenido)).Id }).WithName("subir_documento");
+        api.MapPost("/versiones/{id:int}/revision", async (int id, HttpContext http, ServicioDocumentos d) =>
+        {
+            var sesion = Sesion.De(http.User);
+            var version = await d.Leer(sesion, id);
+            await d.EnviarARevision(sesion, version.Tipo, version.Producto);
+        }).WithName("enviar_a_revision");
+        api.MapPost("/versiones/{id:int}/conforme", async (int id, HttpContext http, ServicioDocumentos d) => { await d.DarConforme(Sesion.De(http.User), id); }).WithName("dar_conforme");
+        api.MapPost("/versiones/{id:int}/cambios", async (int id, Motivo motivo, HttpContext http, ServicioDocumentos d) => { await d.PedirCambios(Sesion.De(http.User), id, motivo.Texto); }).WithName("pedir_cambios");
+        api.MapPost("/versiones/{id:int}/liberar", async (int id, HttpContext http, ServicioDocumentos d) => { await d.Liberar(Sesion.De(http.User), id); }).WithName("liberar_version");
 
         api.MapGet("/encargos", async (bool recibidos, HttpContext http, ServicioEncargos encargos) =>
             (await encargos.Listar(Sesion.De(http.User), recibidos, incluirCerrados: true)).Select(e => new
@@ -46,7 +55,7 @@ public static class RutasPanel
                 Documento = e.VersionDocumento is null ? null : new { e.VersionDocumento.Id, e.VersionDocumento.Tipo, e.VersionDocumento.Numero, e.VersionDocumento.Estado },
                 Mensajes = e.Mensajes.OrderBy(m => m.Id).Select(m => new { m.Departamento, m.Persona, m.Fecha, m.Texto })
             }));
-        api.MapPost("/encargos/{id:int}/respuesta", async (int id, RespuestaEncargo r, HttpContext http, ServicioEncargos e) => { await e.Responder(Sesion.De(http.User), id, r.Texto, r.Estado); });
+        api.MapPost("/encargos/{id:int}/respuesta", async (int id, RespuestaEncargo r, HttpContext http, ServicioEncargos e) => { await e.Responder(Sesion.De(http.User), id, r.Texto, r.Estado); }).WithName("responder_encargo");
 
         api.MapGet("/registro", (BaseDatos db) => db.Registro.OrderByDescending(r => r.Id).Take(200).ToListAsync());
 
@@ -73,7 +82,7 @@ public static class RutasPanel
             if (estado.Activa && apagada is not null) db.Remove(apagada);
             if (!estado.Activa && apagada is null) db.Add(new HerramientaApagada { Nombre = nombre });
             await db.SaveChangesAsync();
-        });
+        }).WithName("cambiar_herramienta");
     }
 
     private static object Ficha(VersionDocumento v, Sesion sesion, ServicioDocumentos documentos, Configuracion configuracion)
@@ -85,6 +94,7 @@ public static class RutasPanel
         {
             v.Id, v.Tipo, documento.Nombre, documento.Dueno, v.Producto, v.Numero, v.Estado, v.Autor, v.Modificada, v.LiberadaPor, v.LiberadaEl,
             Conformes = v.Conformes.Select(c => new { c.Departamento, c.Persona, c.Fecha }), Faltan = faltan,
+            PuedeEnviar = v.Estado == EstadoVersion.Borrador && sesion.Departamento == documento.Dueno,
             PuedeDarConforme = faltan.Contains(sesion.Departamento),
             PuedePedirCambios = enRevision && configuracion.Revisores(documento).Contains(sesion.Departamento),
             PuedeLiberar = enRevision && sesion.Departamento == Configuracion.Calidad && faltan.Count == 0
@@ -97,8 +107,8 @@ public static class RutasPanel
         var http = contexto.HttpContext;
         var anotar = !HttpMethods.IsGet(http.Request.Method);
         var registro = http.RequestServices.GetRequiredService<Registro>();
-        var accion = $"{http.Request.Method} {http.Request.Path}";
-        var detalle = string.Join(" ", contexto.Arguments.Where(a => a is Motivo or RespuestaEncargo or EstadoHerramienta));
+        var accion = http.GetEndpoint()?.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName ?? http.Request.Path;
+        var detalle = string.Join(" ", contexto.Arguments.Where(a => a is DocumentoSubido or Motivo or RespuestaEncargo or EstadoHerramienta).Prepend(http.Request.Path.Value));
         try
         {
             var resultado = await siguiente(contexto);

@@ -2,7 +2,7 @@
 
 Cinco departamentos, cada uno con su carpeta y su propio agente. Claude se abre dentro de la carpeta del departamento: así carga estas reglas comunes y las suyas.
 
-La arquitectura completa está en `arquitectura-agentes-ingenieria.html`, junto a este archivo.
+La arquitectura está en `docs/arquitectura.md`, y la propuesta original, en <https://claude.ai/artifact/XoKFnE1gMRuTUkgWpY1f1E>.
 
 ## Servidores
 
@@ -24,6 +24,8 @@ Si los servidores no responden, dilo y pide que se lancen con `scripts/iniciar-s
 - Escribe solo en la carpeta de tu departamento.
 
 ## Plugins
+
+Para crear un departamento, una skill o un tipo de documento, sigue `docs/administracion.md`.
 
 Cada carpeta `.claude` es también un plugin: la de la raíz es `base-ingenieria` y la de cada departamento lleva su nombre. El catálogo está en `.claude-plugin/marketplace.json`.
 

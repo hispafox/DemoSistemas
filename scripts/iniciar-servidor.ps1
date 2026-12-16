@@ -1,13 +1,15 @@
+#Requires -Version 7
+
 <#
 .SYNOPSIS
-    Lanza los servidores MCP de Documentación y Encargos, y la API del panel.
+    Lanza en esta ventana los servidores MCP de Documentación y Encargos, y la API del panel.
 .PARAMETER Reiniciar
     Borra la base de datos y vuelve a cargar los datos de demostración.
 #>
 param([switch]$Reiniciar)
 
 $ErrorActionPreference = 'Stop'
-$proyecto = Join-Path $PSScriptRoot '..\servidor\src\Agentes.Servidor'
+$proyecto = Join-Path $PSScriptRoot '../servidor/src/Agentes.Servidor'
 
 if ($Reiniciar) {
     Get-ChildItem (Join-Path $proyecto 'bd') -Filter 'agentes.db*' -ErrorAction Ignore | Remove-Item
